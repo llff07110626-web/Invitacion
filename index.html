@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7f2">
+  <title>Una invitación para ti</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      color: #442b35;
+      background: #fff7f2;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f3e8ff, #ffe4ec);
+    }
+
+    .sparkle {
+      position: fixed;
+      color: #eaa2a8;
+      opacity: .7;
+      pointer-events: none;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .sparkle-one { top: 14%; left: 16%; font-size: 1.5rem; }
+    .sparkle-two { top: 24%; right: 17%; font-size: 1rem; animation-delay: -1s; }
+    .sparkle-three { bottom: 17%; left: 23%; font-size: 1.1rem; animation-delay: -2s; }
+
+    .card {
+      width: min(440px, calc(100vw - 36px));
+      padding: 48px 30px 42px;
+      text-align: center;
+      background: rgb(255 255 255 / 84%);
+      border: 1px solid rgb(255 255 255 / 90%);
+      border-radius: 30px;
+      box-shadow: 0 24px 70px rgb(117 61 78 / 12%);
+      backdrop-filter: blur(8px);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .heart {
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 22px;
+      color: #fff;
+      font-size: 2rem;
+      background: #e88e9c;
+      border-radius: 26px;
+      transform: rotate(-7deg);
+      box-shadow: 0 10px 24px rgb(232 142 156 / 30%);
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #bb7785;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      font-weight: 500;
+      line-height: 1.12;
+    }
+
+    .message {
+      margin: 16px 0 30px;
+      color: #806873;
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .buttons {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    button {
+      min-width: 112px;
+      min-height: 48px;
+      padding: 12px 22px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .24s ease, box-shadow .24s ease, background .24s ease;
+      touch-action: manipulation;
+    }
+
+    #yes {
+      color: white;
+      background: #df8292;
+      box-shadow: 0 8px 18px rgb(223 130 146 / 25%);
+    }
+
+    #yes:hover {
+      background: #d66e82;
+      box-shadow: 0 10px 24px rgb(223 130 146 / 38%);
+    }
+
+    #no {
+      color: #fff;
+      background: #805565;
+      box-shadow: 0 8px 18px rgb(128 85 101 / 22%);
+    }
+
+    #no:hover {
+      background: #6e4655;
+      box-shadow: 0 10px 24px rgb(128 85 101 / 32%);
+    }
+
+    .hint {
+      min-height: 20px;
+      margin: 20px 0 0;
+      color: #ad8993;
+      font-size: .8rem;
+    }
+
+    .card.accepted .heart { animation: heartbeat .8s ease-in-out 2; }
+
+    #dancer {
+      display: none;
+      width: max-content;
+      margin: 12px auto 0;
+      font-size: 4.5rem;
+      line-height: 1;
+      transform-origin: center bottom;
+    }
+
+    .card.accepted #dancer {
+      display: block;
+      animation: dance .55s ease-in-out infinite alternate;
+    }
+
+    @keyframes dance {
+      from { transform: rotate(-12deg) translateY(2px); }
+      to { transform: rotate(12deg) translateY(-8px); }
+    }
+
+    @keyframes float {
+      50% { transform: translateY(-9px) rotate(8deg); }
+    }
+
+    @keyframes heartbeat {
+      50% { transform: rotate(-7deg) scale(1.14); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <span class="sparkle sparkle-two" aria-hidden="true">♡</span>
+  <span class="sparkle sparkle-three" aria-hidden="true">✧</span>
+
+  <main class="card" id="card">
+    <section class="screen active" id="question-screen" aria-labelledby="question-title">
+      <div class="heart" aria-hidden="true">♡</div>
+      <p class="eyebrow">Tengo una pregunta para ti</p>
+      <h1 id="question-title">¿Salimos el 25 juntos?</h1>
+      <p class="message">Me encantaría compartir un momento bonito contigo.<br>¿Te gustaría tener una cita conmigo?</p>
+      <div class="buttons">
+        <button id="yes" type="button">¡Sí!</button>
+        <button id="no" type="button">No</button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite">Elige tu respuesta ✨</p>
+    </section>
+
+    <section class="screen" id="yes-screen" aria-labelledby="yes-title">
+      <div class="heart" aria-hidden="true">♡</div>
+      <p class="eyebrow">¡Qué emoción!</p>
+      <h1 id="yes-title">¡Tenemos una cita!</h1>
+      <p class="message">Ya quiero que llegue nuestra cita 💕</p>
+      <img id="dancer" src="assets/baile.gif" alt="">
+      <audio id="celebration-audio" src="assets/sonido.mp3" preload="auto" loop></audio>
+    </section>
+
+    <section class="screen" id="no-screen" aria-labelledby="no-title">
+      <div class="heart" aria-hidden="true">♡</div>
+      <p class="eyebrow">Gracias por responder</p>
+      <h1 id="no-title">No pasa nada</h1>
+      <p class="message">Entiendo entonces otro dia sera. Gracias por decírmelo con sinceridad 💛</p>
+      <p class="hint">Respeto tu respuesta. Que tengas un lindo día.</p>
+    </section>
+  </main>
+
+  <script>
+    const yesButton = document.querySelector("#yes");
+    const noButton = document.querySelector("#no");
+    const card = document.querySelector("#card");
+    const hint = document.querySelector("#hint");
+    const celebrationAudio = document.querySelector("#celebration-audio");
+    const screens = document.querySelectorAll(".screen");
+    const maxDodges = 5;
+    const noClickMessages = [
+  "¿Segura? 🥺",
+  "Piénsalo una vez más 💭",
+  "¡El Sí se está haciendo más grande! ✨",
+  "Una cita podría ser muy bonita 💕",
+  "Última oportunidad para cambiar de opinión 😉"
+];
+    let dodges = 0;
+    let yesScale = 1;
+    let noScale = 1;
+
+    function showScreen(screenId) {
+      screens.forEach((screen) => {
+        screen.classList.toggle("active", screen.id === screenId);
+      });
+    }
+
+    function playCelebrationSound() {
+      celebrationAudio.currentTime = 0;
+      celebrationAudio.play().catch(playCelebrationChime);
+    }
+
+    function playCelebrationChime() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      const audioContext = new AudioContextClass();
+      if (audioContext.state === "suspended") audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      const start = audioContext.currentTime;
+      const melody = [
+        { frequency: 523.25, at: 0 },
+        { frequency: 659.25, at: 0.16 },
+        { frequency: 783.99, at: 0.32 },
+        { frequency: 1046.5, at: 0.5 }
+      ];
+
+      oscillator.type = "sine";
+      oscillator.connect(volume);
+      volume.connect(audioContext.destination);
+      volume.gain.setValueAtTime(0.001, start);
+      melody.forEach(({ frequency, at }) => {
+        oscillator.frequency.setValueAtTime(frequency, start + at);
+        volume.gain.setValueAtTime(0.001, start + at);
+        volume.gain.exponentialRampToValueAtTime(0.24, start + at + 0.025);
+        volume.gain.exponentialRampToValueAtTime(0.001, start + at + 0.14);
+      });
+      oscillator.start(start);
+      oscillator.stop(start + 0.72);
+      oscillator.addEventListener("ended", () => audioContext.close(), { once: true });
+    }
+
+    function dodgeNo() {
+  if (dodges >= maxDodges) return;
+
+  dodges += 1;
+  noScale = Math.max(0.58, 1 - dodges * 0.075);
+  yesScale = Math.min(1.5, 1 + dodges * 0.09);
+
+  noButton.style.transform = `scale(${noScale})`;
+  yesButton.style.transform = `scale(${yesScale})`;
+
+  hint.textContent = noClickMessages[dodges - 1];
+}
+
+  noButton.addEventListener("click", () => {
+  if (dodges < maxDodges) {
+    dodgeNo(); // encoge No y agranda Sí
+    return;
+  }
+
+  showScreen("no-screen");
+});
+
+    yesButton.addEventListener("click", () => {
+      celebrationAudio.loop = true;
+      playCelebrationSound();
+      card.classList.add("accepted");
+      showScreen("yes-screen");
+    });
+
+    window.addEventListener("resize", () => {
+      if (noButton.style.position === "fixed") {
+        const bounds = noButton.getBoundingClientRect();
+        noButton.style.left = `${Math.max(12, Math.min(bounds.left, window.innerWidth - bounds.width - 12))}px`;
+        noButton.style.top = `${Math.max(12, Math.min(bounds.top, window.innerHeight - bounds.height - 12))}px`;
+      }
+    });
+  </script>
+</body>
+</html>
